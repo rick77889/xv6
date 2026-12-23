@@ -528,3 +528,44 @@ sys_pipe(void)
   }
   return 0;
 }
+uint64
+sys_lseek(void)
+{
+  int fd, offset, whence;
+  struct file *f;
+  int newoff;
+
+  argint(1, &offset);
+  argint(2, &whence);
+  if (argfd(0, &fd, &f) < 0)
+    return -1;
+
+  if (f->type != FD_INODE)
+    return -1;
+
+  ilock(f->ip);
+  switch (whence) {
+  case SEEK_SET:
+    newoff = offset;
+    break;
+  case SEEK_CUR:
+    newoff = (int)f->off + offset;
+    break;
+  case SEEK_END:
+    newoff = (int)f->ip->size + offset;
+    break;
+  default:
+    iunlock(f->ip);
+    return -1;
+  }
+
+  if (newoff < 0) {
+    iunlock(f->ip);
+    return -1;
+  }
+
+  f->off = (uint)newoff;
+  iunlock(f->ip);
+  return (uint64)newoff;
+}
+

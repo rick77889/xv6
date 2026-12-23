@@ -5,6 +5,7 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "defs.h"
+#include "uproc.h"
 
 struct cpu cpus[NCPU];
 
@@ -700,4 +701,44 @@ procdump(void)
     printk("%d %s %s", p->pid, state, p->name);
     printk("\n");
   }
+}
+
+// 把当前有效进程的快照复制到用户缓冲区 ubuf。
+// max 是用户缓冲区能容纳的 uproc 数量。
+// 成功返回写入的条数，失败返回 -1。
+int
+getprocs(uint64 ubuf, int max)
+{
+  struct uproc uprocs[NPROC];
+  struct proc *p;
+  int n = 0;
+
+  if (max < 0)
+    return -1;
+  if (max > NPROC)
+    max = NPROC;
+  if (max == 0)
+    return 0;
+
+  acquire(&wait_lock);
+  for (p = proc; p < &proc[NPROC] && n < max; p++) {
+    acquire(&p->lock);
+    if (p->state != UNUSED) {
+      uprocs[n].pid = p->pid;
+      uprocs[n].ppid = p->parent ? p->parent->pid : 0;
+      uprocs[n].state = p->state;
+      memmove(uprocs[n].name, p->name, UPROC_NAME);
+      uprocs[n].name[UPROC_NAME - 1] = '\0';
+      n++;
+    }
+    release(&p->lock);
+  }
+  release(&wait_lock);
+
+  if (n > 0 &&
+      copyout(myproc()->pagetable, myproc()->sz, ubuf,
+              (char *)uprocs, (uint64)n * sizeof(struct uproc)) < 0)
+    return -1;
+
+  return n;
 }

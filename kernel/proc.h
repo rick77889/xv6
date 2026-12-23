@@ -91,6 +91,7 @@ struct proc {
 
   // wait_lock must be held when using this:
   struct proc *parent; // Parent process
+  int trace;        // trace 开关：0关，非0开
 
   // these are private to the process, so p->lock need not be held.
   uint64 kstack;               // Virtual address of kernel stack

@@ -110,3 +110,15 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
+// trace(on): turn on/off system call tracing for this process.
+int
+sys_trace(void)
+{
+  int on;
+
+  argint(0, &on);
+
+  myproc()->trace = on;
+  return 0;
+}

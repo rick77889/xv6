@@ -104,6 +104,7 @@ extern uint64 sys_mkdir(void);
 extern uint64 sys_close(void);
 extern uint64 sys_sync(void);
 extern uint64 sys_lseek(void);
+extern uint64 sys_pgtbl(void);//页表打印
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
 static uint64 (*syscalls[])(void) = {
@@ -131,7 +132,7 @@ static uint64 (*syscalls[])(void) = {
   [SYS_close]   = sys_close,
   [SYS_sync]    = sys_sync,
   [SYS_lseek]   = sys_lseek,
-
+  [SYS_pgtbl]   = sys_pgtbl,  
   // clang-format on
 };
 

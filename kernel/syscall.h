@@ -22,4 +22,5 @@
 #define SYS_close  21
 #define SYS_sync   22
 #define SYS_lseek  26
+#define SYS_pgtbl  27
 

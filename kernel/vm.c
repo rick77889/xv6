@@ -489,3 +489,39 @@ ismapped(pagetable_t pagetable, uint64 va)
   }
   return 0;
 }
+
+static void
+vmprint_level(pagetable_t pagetable, int level, uint64 va)
+{
+  for (int i = 0; i < 512; i++) {
+    pte_t pte = pagetable[i];
+    if ((pte & PTE_V) == 0)
+      continue;
+
+    uint64 va0 = va | ((uint64)i << PXSHIFT(level));
+
+    for (int j = 0; j < 3 - level; j++)
+      printk("..");
+
+    if (level > 0 && (pte & (PTE_R | PTE_W | PTE_X)) == 0) {
+      printk("L%d[%d] pte=0x%lx va=0x%lx -> L%d=0x%lx\n",
+             level, i, (uint64)pte, va0, level - 1,
+             (uint64)PTE2PA(pte));
+      vmprint_level((pagetable_t)PTE2PA(pte), level - 1, va0);
+    } else {
+      printk("L%d[%d] pte=0x%lx va=0x%lx pa=0x%lx %c%c%c%c\n",
+             level, i, (uint64)pte, va0, (uint64)PTE2PA(pte),
+             (pte & PTE_R) ? 'R' : '-',
+             (pte & PTE_W) ? 'W' : '-',
+             (pte & PTE_X) ? 'X' : '-',
+             (pte & PTE_U) ? 'U' : '-');
+    }
+  }
+}
+
+void
+vmprint(pagetable_t pagetable)
+{
+  printk("page table 0x%lx\n", (uint64)pagetable);
+  vmprint_level(pagetable, 2, 0);
+}

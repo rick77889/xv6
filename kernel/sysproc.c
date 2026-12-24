@@ -121,3 +121,24 @@ sys_getprocs(void)
   argint(1, &max);
   return getprocs(ubuf, max);
 }
+
+uint64
+sys_pgtbl(void)
+{
+  int pid;
+  argint(0, &pid);
+
+  struct proc *p;
+  if (pid == 0)
+    p = myproc();
+  else if (pid == 1)
+    p = initproc;
+  else
+    return -1;
+
+  if (p == 0 || p->pagetable == 0)
+    return -1;
+
+  vmprint(p->pagetable);
+  return 0;
+}

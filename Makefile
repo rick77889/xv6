@@ -151,6 +151,15 @@ UPROGS=\
 	$U/_forphan\
 	$U/_dorphan\
 	$U/_sync\
+	$U/_proctest\
+	$U/_ps\
+	$U/_pstree\
+	$U/_forktree\
+	$U/_child_one\
+	$U/_child_two\
+	$U/_leaf_a\
+	$U/_leaf_b\
+	$U/_leaf_c\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)

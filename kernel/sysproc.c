@@ -165,7 +165,7 @@ sys_sysinfo(void)
   }
 
   if(copyout(myproc()->pagetable,
-             uaddr,
+             PGSIZE,
              uaddr,
              (char *)&info,
              sizeof(info)) < 0) {

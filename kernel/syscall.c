@@ -96,6 +96,7 @@ extern uint64 sys_sbrk(void);
 extern uint64 sys_pause(void);
 extern uint64 sys_uptime(void);
 extern uint64 sys_trace(void);
+extern uint64 sys_sysinfo(void);
 extern uint64 sys_open(void);
 extern uint64 sys_write(void);
 extern uint64 sys_mknod(void);
@@ -104,6 +105,33 @@ extern uint64 sys_link(void);
 extern uint64 sys_mkdir(void);
 extern uint64 sys_close(void);
 extern uint64 sys_sync(void);
+
+static const char *syscallnames[] = {
+  [SYS_fork]    = "fork",
+  [SYS_exit]    = "exit",
+  [SYS_wait]    = "wait",
+  [SYS_pipe]    = "pipe",
+  [SYS_read]    = "read",
+  [SYS_kill]    = "kill",
+  [SYS_exec]    = "exec",
+  [SYS_fstat]   = "fstat",
+  [SYS_chdir]   = "chdir",
+  [SYS_dup]     = "dup",
+  [SYS_getpid]  = "getpid",
+  [SYS_sbrk]    = "sbrk",
+  [SYS_pause]   = "pause",
+  [SYS_uptime]  = "uptime",
+  [SYS_trace]   = "trace",
+  [SYS_sysinfo] = "sysinfo",
+  [SYS_open]    = "open",
+  [SYS_write]   = "write",
+  [SYS_mknod]   = "mknod",
+  [SYS_unlink]  = "unlink",
+  [SYS_link]    = "link",
+  [SYS_mkdir]   = "mkdir",
+  [SYS_close]   = "close",
+  [SYS_sync]    = "sync",
+};
 
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
@@ -123,7 +151,8 @@ static uint64 (*syscalls[])(void) = {
   [SYS_sbrk]    = sys_sbrk,
   [SYS_pause]   = sys_pause,
   [SYS_uptime]  = sys_uptime,
-  [SYS_trace]    = sys_trace,
+  [SYS_trace]   = sys_trace,
+  [SYS_sysinfo] = sys_sysinfo,
   [SYS_open]    = sys_open,
   [SYS_write]   = sys_write,
   [SYS_mknod]   = sys_mknod,
@@ -151,7 +180,11 @@ syscall(void)
     p->trapframe->a0 = -1;
   }
 
-    if(p->trace)
-	printk("trace: pid %d, syscall %d, ret %ld\n",
-	p->pid, num, p->trapframe->a0);
+    if(num > 0 && num < NELEM(syscallnames) &&
+   syscallnames[num] &&(p->trace_mask & (1 << num))) {
+      printk("%d: %s -> %ld\n",
+         p->pid,
+         syscallnames[num],
+         p->trapframe->a0);
+  }
 }

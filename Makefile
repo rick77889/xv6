@@ -148,6 +148,7 @@ UPROGS=\
 	$U/_wc\
 	$U/_zombie\
 	$U/_tracetest\
+	$U/_sysinfotest\
 	$U/_logstress\
 	$U/_forphan\
 	$U/_dorphan\

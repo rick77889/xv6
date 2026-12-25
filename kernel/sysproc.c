@@ -7,6 +7,22 @@
 #include "proc.h"
 #include "vm.h"
 
+struct run {
+  struct run *next;
+};
+
+struct kmem {
+  struct spinlock lock;
+  struct run *freelist;
+};
+
+extern struct kmem kmem;
+
+struct sysinfo {
+  uint64 freemem;
+  uint64 nproc;
+};
+
 uint64
 sys_exit(void)
 {
@@ -112,13 +128,49 @@ sys_uptime(void)
 }
 
 // trace(on): turn on/off system call tracing for this process.
-int
+uint64
 sys_trace(void)
 {
-  int on;
+  int mask;
 
-  argint(0, &on);
+  argint(0, &mask);
+  myproc()->trace_mask = mask;
+  return 0;
+}
 
-  myproc()->trace = on;
+uint64
+sys_sysinfo(void)
+{
+  struct sysinfo info;
+  uint64 uaddr;
+  struct run *r;
+  struct proc *p;
+
+  argaddr(0, &uaddr);
+
+  info.freemem = 0;
+  acquire(&kmem.lock);
+  for(r = kmem.freelist; r; r = r->next) {
+    info.freemem += PGSIZE;
+  }
+  release(&kmem.lock);
+
+  info.nproc = 0;
+  for(p = proc; p < &proc[NPROC]; p++) {
+    acquire(&p->lock);
+    if(p->state != UNUSED) {
+      info.nproc++;
+    }
+    release(&p->lock);
+  }
+
+  if(copyout(myproc()->pagetable,
+             uaddr,
+             uaddr,
+             (char *)&info,
+             sizeof(info)) < 0) {
+    return -1;
+  }
+
   return 0;
 }

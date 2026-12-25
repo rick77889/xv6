@@ -2,6 +2,11 @@
 
 struct stat;
 
+struct sysinfo {
+  uint64 freemem;
+  uint64 nproc;
+};
+
 // system calls
 int fork(void);
 int exit(int) __attribute__((noreturn));
@@ -25,6 +30,7 @@ char *sys_sbrk(int, int);
 int pause(int);
 int uptime(void);
 int trace(int);
+uint64 sysinfo(struct sysinfo *);
 int sync(void);
 
 // ulib.c

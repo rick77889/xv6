@@ -1,20 +1,20 @@
 #include "kernel/types.h"
+#include "kernel/stat.h"
 #include "user/user.h"
+#include "kernel/syscall.h"
 
 int
-main()
+main(void)
 {
-  printf("== before trace ==\n");
-  uptime();
+  trace(1 << SYS_write);
 
-  trace(1);
-  printf("== trace on ==\n");
-  uptime();
-  uptime();
+  int pid = fork();
+  if(pid == 0) {
+    printf("child\n");
+    exit(0);
+  }
 
-  trace(0);
-  printf("== trace off ==\n");
-  uptime();
-
-  exit(0);
+  wait(0);
+  printf("parent\n");
+  return 0;
 }
